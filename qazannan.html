@@ -7,6 +7,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="project.css">
+<style>
+/* большое видео: превью с YouTube, воспроизведение по клику */
+.yt{position:relative;display:block;width:100%;height:100%;padding:0;border:0;cursor:pointer;background:#000 center/cover no-repeat}
+.yt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,12,13,.05),rgba(12,12,13,.5))}
+.yt i{position:absolute;z-index:1;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;display:grid;place-items:center;background:rgba(12,12,13,.72);border:1px solid var(--ac);transform:rotate(45deg);transition:.2s}
+.yt i::before{content:"";border-left:20px solid var(--ac);border-top:12px solid transparent;border-bottom:12px solid transparent;transform:rotate(-45deg) translateX(3px)}
+.yt:hover i{background:var(--ac)}.yt:hover i::before{border-left-color:#0c0c0d}
+.bigvid p a{color:var(--ac2);margin-left:10px;border-bottom:1px solid rgba(196,154,90,.4)}
+</style>
 </head><body>
 <script src="kz.js"></script>
 <nav><div class="w"><a class="logo" href="index.html">ЖУМАГАЛИ<b>.</b></a>
@@ -51,7 +60,7 @@
 </ul></div></section><section class="sec"><div class="w"><span class="bar"></span><h2>Галерея</h2><div class="gal"><figure><img src="https://cdn.nur.kz/images/1120/bed1eb60e2aea7c4.jpeg" alt="Жумагали · фото: акимат Федоровского района" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Жумагали · фото: акимат Федоровского района</figcaption></figure><figure><img src="https://cdn.nur.kz/images/1120/39d3f2dc3d4bd14c.jpeg" alt="Наурыз-коже в казане · фото: акимат Федоровского района" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Наурыз-коже в казане · фото: акимат Федоровского района</figcaption></figure><figure><img src="https://cdn.nur.kz/images/1120/2d8872e8c7eba242.jpeg" alt="Угощение для пожилых людей · фото: акимат Федоровского района" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Угощение для пожилых людей · фото: акимат Федоровского района</figcaption></figure>
 
 
-<figure><img src="kz2.jpg" alt="Копия казана. Фотография из личного архива Жумагали" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Фотография из личного архива Жумагали</figcaption></figure>
+<figure><img src="kz2.jpg" alt="Фотография из личного архива Жумагали" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').hidden=true"><figcaption>Фотография из личного архива Жумагали</figcaption></figure>
 
 </div></div></section><section class="sec" id="events"><div class="w"><span class="bar"></span><h2>Видео с мероприятий</h2>
 <p class="evlead" style="margin-bottom:28px">Как проходят события с казаном — вживую, в вертикальном формате.</p>
@@ -73,31 +82,42 @@
 <script src="videos.js"></script>
 <script>
 (function(){
-  function player(url,title){
-    url=(url||"").trim();
-    var m=url.match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=)([\w-]{11})/),el;
-    if(m){
-      el=document.createElement("iframe");
-      el.src="https://www.youtube.com/embed/"+m[1]+"?rel=0&playsinline=1";
-      el.loading="lazy";el.title=title||"Видео";
-      el.allow="accelerometer;encrypted-media;picture-in-picture;fullscreen";el.allowFullscreen=true;
-    }else if(/\.(mp4|webm|mov)(\?.*)?$/i.test(url)){
-      el=document.createElement("video");el.src=url;el.controls=true;el.playsInline=true;el.preload="metadata";
-    }else{
-      el=document.createElement("div");el.className="ph";
-      el.innerHTML="<span></span><b>Видео скоро появится</b><small>Qazannan</small>";
-    }
+  function yid(url){var m=(url||"").match(/(?:youtu\.be\/|shorts\/|embed\/|live\/|[?&]v=)([\w-]{11})/);return m&&m[1]}
+  function iframe(id,title,auto){
+    var el=document.createElement("iframe");
+    el.src="https://www.youtube.com/embed/"+id+"?rel=0&playsinline=1"+(auto?"&autoplay=1":"");
+    el.loading="lazy";el.title=title||"Видео";
+    el.allow="accelerometer;autoplay;encrypted-media;picture-in-picture;fullscreen";el.allowFullscreen=true;
+    return el;
+  }
+  function lite(id,title){
+    var b=document.createElement("button");b.type="button";b.className="yt";
+    b.setAttribute("aria-label","Смотреть видео");
+    b.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg),url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+    b.innerHTML="<i></i>";
+    b.onclick=function(){b.replaceWith(iframe(id,title,true))};
+    return b;
+  }
+  function player(url,title,big){
+    url=(url||"").trim();var id=yid(url),el;
+    if(id)el=big?lite(id,title):iframe(id,title);
+    else if(/\.(mp4|webm|mov)(\?.*)?$/i.test(url)){el=document.createElement("video");el.src=url;el.controls=true;el.playsInline=true;el.preload="metadata"}
+    else{el=document.createElement("div");el.className="ph";el.innerHTML="<span></span><b>Видео скоро появится</b><small>Qazannan</small>"}
     return el;
   }
   function card(cls,v){
-    var c=document.createElement("div");c.className=cls;
-    var f=document.createElement("div");f.className="vf"+(cls==="bigvid"?" w":"");
-    f.appendChild(player(v.url,v.title));c.appendChild(f);
-    if(v.title){var p=document.createElement("p");p.textContent=v.title;c.appendChild(p)}
+    var big=cls==="bigvid",c=document.createElement("div");c.className=cls;
+    var f=document.createElement("div");f.className="vf"+(big?" w":"");
+    f.appendChild(player(v.url,v.title,big));c.appendChild(f);
+    var p=document.createElement("p");
+    if(v.title)p.appendChild(document.createTextNode(v.title));
+    if(big&&yid(v.url)){var a=document.createElement("a");a.href=v.url;a.target="_blank";a.rel="noopener";a.textContent="Открыть на YouTube ↗";p.appendChild(a)}
+    if(p.firstChild)c.appendChild(p);
     return c;
   }
+  var cfg=window.OFFER_VIDEO;if(typeof cfg==="string")cfg={url:cfg};
   var big=document.getElementById("offerVideo");
-  if(big&&window.OFFER_VIDEO)big.appendChild(card("bigvid",OFFER_VIDEO));
+  if(big)big.appendChild(card("bigvid",cfg||{}));
   var box=document.getElementById("eventVideos");
   if(box&&window.EVENT_VIDEOS)EVENT_VIDEOS.forEach(function(v){box.appendChild(card("vcard",v))});
 })();
