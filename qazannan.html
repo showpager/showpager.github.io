@@ -93,7 +93,7 @@
   function lite(id,title){
     var b=document.createElement("button");b.type="button";b.className="yt";
     b.setAttribute("aria-label","Смотреть видео");
-    b.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg),url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+    b.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
     b.innerHTML="<i></i>";
     b.onclick=function(){b.replaceWith(iframe(id,title,true))};
     return b;
