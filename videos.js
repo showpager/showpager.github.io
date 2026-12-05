@@ -1,4 +1,4 @@
-var OFFER_VIDEO={url:"https://youtu.be/lzxVCwZDTH0", title:""};
+var OFFER_VIDEO={url:"https://youtu.be/kjDkAh30KQI", title:""};
 
 var EVENT_VIDEOS=[
   {url:"3.mp4", title:"2026 год"},
