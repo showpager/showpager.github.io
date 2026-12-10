@@ -472,15 +472,6 @@ html{scroll-behavior:auto}
 <article class="row"><div class="ic"><svg class="i"><use href="#bot"/></svg></div><div><h3 data-i="c4t"></h3><p data-i="c4d"></p></div><div><div class="tags"><span data-i="tg1"></span></div><div class="res" data-i="c4r"></div></div><svg class="i go"><use href="#arr"/></svg></article>
 </div></div></section>
 
-<section id="how"><div class="w">
-<p class="kick rv" data-i="hK"></p>
-<h2 class="rv" data-i="hT"></h2><p class="sub rv" data-i="hS"></p>
-<div class="steps">
-<div class="st rv"><b>01</b><h3 data-i="s1t"></h3><p data-i="s1d"></p></div>
-<div class="st rv d1"><b>02</b><h3 data-i="s2t"></h3><p data-i="s2d"></p></div>
-<div class="st rv d2"><b>03</b><h3 data-i="s3t"></h3><p data-i="s3d"></p></div>
-</div></div></section>
-
 <section id="why"><div class="w">
 <p class="kick rv" data-i="yK"></p>
 <h2 class="rv" data-i="yT"></h2><p class="sub rv" data-i="yS"></p>
@@ -497,6 +488,15 @@ html{scroll-behavior:auto}
 </div>
 </div>
 </div></section>
+
+<section id="how"><div class="w">
+<p class="kick rv" data-i="hK"></p>
+<h2 class="rv" data-i="hT"></h2><p class="sub rv" data-i="hS"></p>
+<div class="steps">
+<div class="st rv"><b>01</b><h3 data-i="s1t"></h3><p data-i="s1d"></p></div>
+<div class="st rv d1"><b>02</b><h3 data-i="s2t"></h3><p data-i="s2d"></p></div>
+<div class="st rv d2"><b>03</b><h3 data-i="s3t"></h3><p data-i="s3d"></p></div>
+</div></div></section>
 
 <section id="game"><div class="w">
 <p class="kick rv" data-i="gK"></p>
@@ -659,14 +659,20 @@ setLang(s);
 /* ---------- scroll progress + header state + active nav ---------- */
 const hdr=document.getElementById("hdr"),prog=document.getElementById("prog");
 const navLinks=[...document.querySelectorAll("#menu a")];
-const secs=navLinks.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+// pair each link with its section and sort by real document order
+const pairs=navLinks.map(a=>({a,s:document.querySelector(a.getAttribute("href"))})).filter(x=>x.s);
+pairs.sort((x,y)=>(x.s.compareDocumentPosition(y.s)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1);
 addEventListener("scroll",()=>{
  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
  prog.style.width=(max>0?y/max*100:0)+"%";
  hdr.classList.toggle("scrolled",y>10);
- let act=-1;
- secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)act=i});
- navLinks.forEach((a,i)=>a.classList.toggle("on",i===act));
+ // find the last section whose top has passed the 35% viewport threshold
+ let act=null;
+ for(const p of pairs){
+  if(p.s.getBoundingClientRect().top<innerHeight*.35)act=p;
+ }
+ navLinks.forEach(a=>a.classList.remove("on"));
+ if(act)act.a.classList.add("on");
 },{passive:true});
 
 /* ---------- reveal on scroll ---------- */
