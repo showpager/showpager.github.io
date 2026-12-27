@@ -1,0 +1,7 @@
+{
+  "name": "petushinaya-arena",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "build": "esbuild src/game.js --bundle --format=iife --minify --charset=utf8 --outfile=game.js" },
+  "devDependencies": { "esbuild": "*", "three": "0.180.0" }
+}
